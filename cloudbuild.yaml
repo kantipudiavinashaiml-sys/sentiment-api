@@ -1,0 +1,23 @@
+steps:
+  # Build the docker image and tag it with the short commit SHA
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'REGION-docker.pkg.dev/$PROJECT_ID/REPO_NAME/sentiment-api:$SHORT_SHA'
+      - '.'
+  # Push the image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'REGION-docker.pkg.dev/$PROJECT_ID/REPO_NAME/sentiment-api:$SHORT_SHA'
+  # Deploy the pushed image to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        gcloud run deploy SENTIMENT_SERVICE_NAME           --image=REGION-docker.pkg.dev/$PROJECT_ID/REPO_NAME/sentiment-api:$SHORT_SHA           --region=REGION           --platform=managed           --allow-unauthenticated           --memory=4Gi           --concurrency=1
+
+images:
+  - 'REGION-docker.pkg.dev/$PROJECT_ID/REPO_NAME/sentiment-api:$SHORT_SHA'
